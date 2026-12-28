@@ -7,6 +7,13 @@ und das Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unveröffentlicht]
 
+## [1.0.1] – 2026-12-28
+
+### Behoben
+- Apps, deren Paket anders geschrieben ist als der Download oder der Katalogname
+  (Kundida Multitool, Kundida Social, Bifröst), galten nach der Installation weiter
+  als nicht installiert.
+
 ## [1.0] – 2026-11-15
 
 ### Neu

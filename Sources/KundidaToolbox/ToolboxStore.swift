@@ -282,11 +282,17 @@ final class ToolboxStore {
     func rescan() {
         let fm = FileManager.default
         let dirs = [installDirectory, URL(fileURLWithPath: "/Applications"), fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications")]
+        // Das App-Paket darf anders geschrieben sein als das ZIP: "KundidaMultitool-….zip" enthält "KUNDIDA Multitool.app".
+        let bundles = dirs.map { dir in
+            let apps = ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []).filter { $0.pathExtension == "app" }
+            return Dictionary(apps.map { (normalizedName($0.deletingPathExtension().lastPathComponent), $0) }, uniquingKeysWith: { first, _ in first })
+        }
         var found: [String: InstalledApp] = [:]
         for t in tools {
-            for dir in dirs {
-                let url = dir.appendingPathComponent("\(t.appName).app")
-                if fm.fileExists(atPath: url.path), let app = InstalledApp.read(at: url) {
+            for (dir, apps) in zip(dirs, bundles) {
+                let exact = dir.appendingPathComponent("\(t.appName).app")
+                guard let url = fm.fileExists(atPath: exact.path) ? exact : apps[normalizedName(t.appName)] else { continue }
+                if let app = InstalledApp.read(at: url) {
                     found[t.id] = app
                     break
                 }
